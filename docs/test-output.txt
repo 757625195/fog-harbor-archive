@@ -1,0 +1,16 @@
+Node v24.24.0 Three.js r169 / port clock 21:00-21:35
+A S20:dark W20:ok
+B E14:closed E17:dark W12:dark
+C E19:dark S14:dark S17:ok
+D E2:ok W0:dark
+PASS 288 routes/minutes. Impossible statements: B only.
+PASS 972 one-field substitutions, missing sites, missing/duplicate/extra branches
+PASS complete proofs: 336 accepted: 1
+Environment: darwin arm64 25.5.0 Node v24.24.0 Playwright 1.62.1 Chromium 159.0.8154.113
+PASS starter loads and emits a site event
+PASS WebGL2, drag, view reset, slider limits and bearing
+PASS change suspect clears old evidence
+PASS collect once, reject missing/wrong evidence, replace/remove, preserve tab draft and solve
+PASS cancel reset and confirm reset
+PASS 390px and 320px widths, all markers accessible
+PASS no script errors, no external HTTP requests

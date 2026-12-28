@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>雾港档案室 · 夜航疑云</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <svg class="crest" viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
+    <path d="M4 37Q9 34 14 37T24 37T34 37T44 37M8 42Q13 39 18 42T28 42T38 42M17 34L20 17H28L31 34M15 17H33M18 10H30L24 5ZM20 10V16M28 10V16M32 12L45 8M32 14L45 16M16 12L3 8M16 14L3 16M24 5V2M19 23L29 20M18 29L30 26"/>
+  </svg>
+  <div><h1>雾港档案室</h1><small>FOG HARBOR ARCHIVE</small></div>
+  <span class="headtag">卷宗 07　/　夜航疑云</span>
+  <div class="spacer"></div>
+  <button id="help">调查指南</button><button id="reset">↺　重开</button>
+</header>
+<main>
+ <section id="map">
+  <div class="question"><small><b></b>　夜间勘查　 /　专家</small><h2>谁的证词无法成立？</h2>
+   <p>调查五处标记，重建四艘船的过闸记录。</p>
+  </div>
+  <div id="stage">
+   <canvas aria-label="可拖动旋转的三维港口沙盘"></canvas>
+   <div id="pins"><div class="compass" aria-hidden="true"><strong>N</strong><i></i></div></div>
+   <div id="fallback" hidden>当前设备无法创建 WebGL 2 场景。可用编号查阅全部档案，按方位角推演。</div>
+  </div>
+  <div class="mapcontrols">
+    <button id="left" aria-label="向左旋转">↶</button><button id="right" aria-label="向右旋转">↷</button>
+    <button id="out" aria-label="缩小">−</button><button id="in" aria-label="放大">＋</button>
+    <button id="home" aria-label="恢复视角">⌖</button>
+  </div>
+  <div id="timebox">
+   <div class="readout"><small>港口标准时</small><strong id="clock">21:02</strong></div>
+   <button id="prev" aria-label="上一分钟">‹</button>
+   <div class="track"><input id="time" type="range" min="0" max="35" value="2" aria-label="回放分钟"><div class="scale"><span>00</span><span>05</span><span>10</span><span>15</span><span>20</span><span>25</span><span>30</span><span>35</span></div></div>
+   <button id="next" aria-label="下一分钟">›</button>
+   <div class="readout bearing"><small>灯光方位</small><strong id="bearing">090°</strong></div>
+  </div>
+ </section>
+ <aside>
+  <div class="tabbar"><button data-tab="witness" class="selected">船员证词</button><button data-tab="evidence">物证夹 <b id="count">0/5</b></button><button data-tab="proof">推理板</button></div>
+  <div id="pages">
+   <section id="witness" class="page">
+    <div class="folio"><small>WITNESS LOG　 /　04</small><span>笔录副本</span></div>
+    <div id="cards"></div>
+    <div class="memo"><small>调查员手记</small><p>路线、载重与靠泊簿均已核实。只有一人关于灯光的证词无法成立。别忘了，港区的钟并不同步。</p></div>
+   </section>
+   <section id="evidence" class="page" hidden><div class="folio"><small>FIELD NOTES</small><span>现场物证</span></div><div id="notes"></div></section>
+   <section id="proof" class="page" hidden></section>
+  </div>
+  <div id="feedback" role="status"></div>
+  <footer><button id="primary">进入推理板　 →</button></footer>
+ </aside>
+</main>
+<dialog id="dialog"><div id="detail"></div><div id="actions"></div></dialog>
+<script src="../vendor/three-169.js"></script><script src="rules.js"></script><script src="../shared/harbor.js"></script><script src="play.js"></script>
+</body></html>

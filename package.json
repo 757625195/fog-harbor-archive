@@ -1,0 +1,8 @@
+{
+  "name": "fog-harbor-archive",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {"test": "node tests/logic.cjs", "test:ui": "node tests/browser.cjs"},
+  "devDependencies": {"playwright": "1.62.1"},
+  "engines": {"node": ">=20"}
+}

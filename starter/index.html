@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>雾港档案室 · 起始工程</title>
+<style>
+body{margin:0;color:#e1e8e6;background:#0a1e2b;font:15px/1.6 sans-serif;text-align:center}
+main{position:relative;height:70vh;min-height:300px;max-width:1100px;margin:auto}
+canvas,#pins{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#pins{pointer-events:none}button{pointer-events:auto;color:#0a1e2b;background:#f4c675;border:0;border-radius:16px;padding:6px 10px}
+.pin{position:absolute;transform:translate(-50%,-100%)}i{margin-right:5px}
+</style></head><body>
+<h2>雾港档案室 · 起始场景</h2>
+<main><canvas></canvas><div id="pins"></div></main>
+<p id="msg">拖动海面旋转视角，点选任意标记测试事件。</p>
+<button id="home">恢复视角</button>
+<script src="../vendor/three-169.js"></script>
+<script src="../shared/harbor.js"></script>
+<script src="start.js"></script></body></html>
