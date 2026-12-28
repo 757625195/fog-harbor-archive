@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>雾港档案室 · 第七个人</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+ <section id="map">
+  <div id="vista"></div>
+<header>
+  <svg class="crest" viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
+    <path d="M4 37Q9 34 14 37T24 37T34 37T44 37M8 42Q13 39 18 42T28 42T38 42M17 34L20 17H28L31 34M15 17H33M18 10H30L24 5ZM20 10V16M28 10V16M32 12L45 8M32 14L45 16M16 12L3 8M16 14L3 16M24 5V2M19 23L29 20M18 29L30 26"/>
+  </svg>
+  <div><h1>雾港档案室</h1><small>港 务 局　·　第 七 卷</small></div>
+  
+  <div class="spacer"></div>
+  <button id="help">查阅须知</button><button id="reset">重查</button>
+</header>
+  <div class="question"><h2>夜航疑云</h2>
+   <p>过闸那一刻，谁没被灯塔照亮？</p>
+  </div>
+  <div id="stage">
+   <canvas aria-label="可拖动旋转的三维港口沙盘"></canvas>
+   <div id="pins"><div class="compass" aria-hidden="true"><strong>N</strong><i></i></div></div>
+   <div id="fallback" hidden>当前设备无法创建 WebGL 2 场景。可用编号查阅全部档案，按方位角推演。</div>
+  </div>
+  <div id="rare" role="status" hidden></div><div id="breeze" aria-hidden="true"></div>
+  <div class="mapcontrols">
+    <button id="left" aria-label="向左旋转">↶</button><button id="right" aria-label="向右旋转">↷</button>
+    <button id="out" aria-label="缩小">−</button><button id="in" aria-label="放大">＋</button>
+    <button id="home" aria-label="恢复视角">⌖</button>
+  </div>
+  <div id="timebox">
+   <button id="run" title="播放灯光回放" aria-label="播放灯光回放" aria-pressed="false"></button>
+   <button class="readout" id="watch"><small>港口标准时</small><strong id="clock">21:02</strong></button>
+   <button id="prev" aria-label="上一分钟">‹</button>
+   <div class="track"><input id="time" type="range" min="0" max="35" value="2" aria-label="回放分钟"><div class="scale"><span>00</span><span>05</span><span>10</span><span>15</span><span>20</span><span>25</span><span>30</span><span>35</span></div></div>
+   <button id="next" aria-label="下一分钟">›</button>
+   <div class="readout bearing"><small>灯光方位</small><strong id="bearing">090°</strong></div>
+  </div>
+ </section>
+ <aside>
+  <div class="binder"><div><small>雾港港务局　航务科</small><h2>夜航调查簿</h2></div><button class="sigil" id="seal" aria-label="港务局存查印章"></button></div>
+  <div class="tabbar"><button data-tab="witness" class="selected">证词</button><button data-tab="evidence">物证 <b id="count">0/5</b></button><button data-tab="proof">推理</button></div>
+  <div id="pages">
+   <section id="witness" class="page">
+    <div class="folio"><small>口供四份</small><span>点选船名，核对闸口</span></div>
+    <div id="cards"></div>
+    <div class="memo"><small>值班手记</small><p>路签、载重和靠泊簿都核过了。再查一遍闸楼和码头的钟，别把两边报的时刻混了。</p></div>
+   </section>
+   <section id="evidence" class="page" hidden><div class="folio"><small>现场抄件</small><span>现场物证</span></div><div id="notes"></div></section>
+   <section id="proof" class="page" hidden></section>
+  </div>
+  <div id="feedback" role="status"></div>
+  <footer><button id="primary">核对证据　→</button></footer>
+ </aside>
+</main>
+<dialog id="dialog"><div id="detail"></div><div id="actions"></div></dialog>
+<script src="../vendor/three-169.js"></script><script src="rules.js"></script><script src="../shared/harbor.js"></script><script src="scenery.js"></script><script src="play.js"></script>
+<script src="story.js"></script><script src="casebook.js"></script><script src="long.js"></script>
+</body></html>

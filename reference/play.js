@@ -16,14 +16,41 @@ const opt=(v,s)=>'<option value="'+v+'">'+s+'</option>';
 const gateOptions=s=>[...s.routes].map(k=>opt(k,names[k])).join('');
 const times=()=>opt('','过闸时刻')+Array.from({length:36},(_,m)=>opt(m,R.time(m))).join('');
 const now=()=>Number($('time').value);
-function display(m){
+let ticker=null,chosen=-1;
+function pause(){
+  clearInterval(ticker);ticker=null;
+  $('run').setAttribute('aria-pressed','false');
+  $('run').title='播放灯光回放';$('run').setAttribute('aria-label',$('run').title);
+}
+$('run').onclick=()=>{
+  if(ticker!==null){pause();return}
+  if(now()===35)display(0);
+  $('run').title='暂停回放';$('run').setAttribute('aria-label',$('run').title);
+  $('run').setAttribute('aria-pressed','true');
+  ticker=setInterval(()=>{display(now()+1,true);if(now()===35)pause()},1120);
+};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+function display(m,auto=false){
+  if(!auto)pause();
   $('time').value=m;
   $('clock').textContent=R.time(now());
+  timepiece.style.setProperty("--min",now()*6+"deg");timepiece.style.setProperty("--hour",270+now()*.5+"deg");
+  $('time').style.setProperty('--at',100*now()/35+'%');
   const deg=R.angle(now());
   $('bearing').textContent=String(deg).padStart(3,'0')+'°';
-  harbor.setAngle(deg);
+  harbor.setAngle(deg,auto);
+}
+function trace(i){
+  chosen=i;
+  const routes=i<0?'':R.ships[i].routes;
+  document.querySelectorAll('.card button').forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
+  harbor.buttons.forEach((b,j)=>b.classList.toggle('traced',!!routes&&!!j&&j<4&&routes.includes(' ESW'[j])));
+  harbor.trace?.(routes);
+  $('traceLabel').textContent=i<0?'点选船名，核对闸口':R.ships[i].name+'　·　'+routeList(R.ships[i]);
 }
 function dialog(label,title,body,buttons){
+  pause();
+  $('dialog').classList.toggle('closed',solved&&title.includes('白桦'));
   $('detail').innerHTML='<small>'+label+'</small><h2>'+title+'</h2>'+body.map(p=>'<p>'+p+'</p>').join('');
   $('actions').replaceChildren();
   buttons.forEach(([text,fn],i)=>{
@@ -31,9 +58,12 @@ function dialog(label,title,body,buttons){
     if(i===buttons.length-1)b.className='gold';
     b.onclick=()=>{$('dialog').close();if(fn)fn()};$('actions').appendChild(b);
   });
-  $('dialog').showModal();
+  if(!$('dialog').open)$('dialog').showModal();
+  $('dialog').scrollTop=0;
 }
 function openTab(name){
+  if(name!==tab&&chosen>=0)trace(-1);
+  if(name==='proof')pause();
   tab=name;
   for(const b of document.querySelectorAll('[data-tab]')){
     const active=b.dataset.tab===name;
@@ -42,7 +72,7 @@ function openTab(name){
   }
   $('pages').scrollTop=0;
   $('feedback').textContent='';
-  $('primary').textContent=name==='proof'?(solved?'回顾推理':'提交证据链　 →'):'进入推理板　 →';
+  $('primary').textContent=name==='proof'?(solved?'回顾推理':'提交推理　→'):'核对证据　→';
 }
 function updateNotes(){
   $('count').textContent=found.length+'/5';
@@ -58,13 +88,15 @@ function updateNotes(){
   });
 }
 function inspect(i){
+  if(window.nightWatch?.investigate(i))return;
   if(!found.includes(i))found.push(i);
+  harbor.pulse?.(i);
   updateNotes();$('feedback').textContent='';
-  dialog('物证 '+num(i)+'　 /　已归档 '+found.length+' / 5',notes[i][0],[notes[i][1]],[['查看物证夹',()=>openTab('evidence')],['返回沙盘']]);
+  dialog('物证 '+num(i)+'　 /　已归档 '+found.length+' / 5',notes[i][0],[notes[i][1]],[['翻阅物证',()=>openTab('evidence')],['返回港口']]);
 }
 function proofView(){
   const who=R.ships.find(s=>s.id===proof.id);
-  $('proof').innerHTML='<div class="folio"><small>RECONSTRUCTION</small><span>全部使用港口标准时</span></div>'+
+  $('proof').innerHTML='<div class="folio"><small>过闸记录复核</small><span>全部使用港口标准时</span></div>'+
   '<label class="proofline">矛盾证词<select id="accused">'+opt('','请选择船只')+R.ships.map(s=>opt(s.id,s.name)).join('')+'</select></label>'+
   '<p class="copy">先由靠泊时间反推每条路线的全部过闸分钟。对可疑船逐条排除，为其余每船各给一条可行路线。</p>';
   $('accused').value=proof.id;
@@ -103,7 +135,8 @@ function proofView(){
   }
 }
 function conclusion(){
-  dialog('CASE CLOSED　 /　结案','白桦号的证词不成立',[
+  if(window.nightWatch)return window.nightWatch.complete();
+  dialog('雾港港务局　·　结案记录','白桦号的证词不成立',[
     '码头钟 21:26 对应港时 21:24。白桦号若走东闸，可在 21:14 或 21:17 过线。前者灯光对准但封航，后者已开闸但灯光转到了南方。若走西闸，只能在 21:12 过线，此时灯光指向 030°。',
     '其余三船都能被照亮。雁尾在西闸 21:20，浮鲸在南闸 21:17，银鲱在东闸 21:02。雁尾恰好赶上西闸重开。',
     '物证 5 / 5　　提交 '+attempts+' 次'
@@ -122,14 +155,20 @@ function submit(){
   $('primary').textContent='回顾推理';$('feedback').textContent='已结案 · 全部证据通过核验';conclusion();
 }
 function reset(){
-  found=[];attempts=0;solved=false;proof={id:'',exclusions:[],others:{}};
-  harbor.home();display(2);updateNotes();proofView();openTab('witness');
+  clearRare();extras.clear();sealTaps=0;found=[];attempts=0;solved=false;proof={id:'',exclusions:[],others:{}};
+  trace(-1);harbor.home();display(2);updateNotes();proofView();openTab('witness');
 }
-$('cards').innerHTML=R.ships.map(s=>'<article class="card"><div class="row"><i>'+s.id+'</i><h3>'+s.name+'</h3><small>'+s.role+'</small><span class="route">'+routeList(s)+'</span></div><p>“'+s.quote+'”</p></article>').join('');
-$('help').onclick=()=>dialog('调查指南　 /　07','一份不可能的证词',[brief,
-  '拖动海面旋转沙盘，点击 01–05 调查，也可从物证夹前往。调节时间轴观察灯光，左右箭头每次调一分钟。所有船都在港时 21:00–21:35 的整分钟过闸。',
-  '在推理板为可疑船的每一个可能时刻添加一条排除依据，包括同一航线在不同潮段的可能解。点证据条可删除。切换标签会保留草稿，换船会清空推演。'],[['明白了']]);
+document.querySelector('#witness .folio span').id='traceLabel';
+$('cards').innerHTML=R.ships.map((s,i)=>'<article class="card"><button type="button" aria-pressed="false" aria-label="在海图上查看'+s.name+'允许的闸口"><span class="plate">'+vessel(i)+'</span><span class="row"><strong>'+s.name+'</strong><small>'+s.role+'</small><span class="route">'+routeList(s)+'</span></span><span class="quote">“'+s.quote+'”</span></button></article>').join('');
+document.querySelectorAll('.card button').forEach((b,i)=>b.onclick=()=>{
+  trace(chosen===i?-1:i);
+  if(chosen!==-1&&matchMedia('(max-width:900px)').matches)$('stage').scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+});
+$('help').onclick=()=>dialog('第七卷　·　专家级','一份不可能的证词',[brief,
+  '拖动海面旋转港口，点五处编号取证。点船名可在图上标出获准的两处闸口，再点一次收起。按三角键逐分回放灯光，按左右箭头微调。所有船都在港时 21:00–21:35 的整分钟过闸。',
+  '在推理页为可疑船的每一个可能时刻添加一条排除依据，包括同一航线在不同潮段的可能解。点证据条可删除。切换标签会保留草稿，换船会清空推演。'],[['明白了']]);
 $('reset').onclick=()=>dialog('重新调查','清空本次调查？',['物证和推演记录会一并清空。'],[['取消'],['确认重开',reset]]);
+$('time').onpointerdown=pause;
 $('time').oninput=e=>display(+e.target.value);$('prev').onclick=()=>display(now()-1);$('next').onclick=()=>display(now()+1);
 $('home').onclick=()=>harbor.home();$('left').onclick=()=>harbor.rotate(-Math.PI/6);$('right').onclick=()=>harbor.rotate(Math.PI/6);
 $('out').onclick=()=>harbor.scale(-.1);$('in').onclick=()=>harbor.scale(.1);

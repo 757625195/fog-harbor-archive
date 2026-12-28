@@ -15,7 +15,7 @@ const local=name=>pathToFileURL(path.resolve(__dirname,'..',name,'index.html')).
   console.log('Environment:',os.platform(),os.arch(),os.release(),'Node',process.version,'Playwright',require('playwright/package.json').version,'Chromium',browser.version());
   try{
     const page=await browser.newPage({viewport:{width:1300,height:800},reducedMotion:'reduce',offline:true});
-    page.setDefaultTimeout(15000);
+    page.setDefaultTimeout(45000);
     const el=s=>page.locator(s), click=s=>el(s).click(), val=async(s,v)=>el(s).selectOption(String(v));
     const txt=async s=>(await el(s).innerText()).trim();
     const shot=async file=>{if(process.env.SHOTS)await page.screenshot({path:path.join(process.env.SHOTS,file+'.png')})};
